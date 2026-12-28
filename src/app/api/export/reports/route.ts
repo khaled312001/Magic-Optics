@@ -62,11 +62,14 @@ export async function GET(request: Request) {
 
   const summarySheet = XLSX.utils.aoa_to_sheet([
     ["البند", "القيمة"],
-    ["الإيرادات", profit.revenue],
-    ["تكلفة البضاعة المباعة", profit.cost],
-    ["مصروفات الخزنة", expenses],
+    ["المبيعات (قيمة الفواتير)", profit.revenue],
+    ["ربح الشنابر (بعد الخصم والتكلفة)", profit.frameProfit],
+    [`ربح العدسات (نسبة المحل ${profit.lensPercent}%)`, profit.lensProfit],
+    ["ربح الإكسسوارات والإضافات", profit.otherProfit],
+    ["مصروفات الخزنة", -expenses],
     ["صافي الربح", profit.profit - expenses],
   ]);
+  summarySheet["!cols"] = [{ wch: 34 }, { wch: 16 }];
   summarySheet["!views"] = [{ rightToLeft: true }];
   XLSX.utils.book_append_sheet(wb, summarySheet, "ملخص الأرباح");
 

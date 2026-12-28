@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "fs";
 import path from "path";
+import type { ProfitSummary } from "@/lib/profit";
 import { amiriRegularBase64, amiriBoldBase64 } from "@/assets/fonts/amiri-base64";
 
 function esc(value: string | number | null | undefined): string {
@@ -30,7 +31,7 @@ export interface ReportPdfData {
   topProducts: { name: string; quantity: number; total: number }[];
   debtors: { customer: { name: string } | null; remaining: number }[];
   lowStock: { code: string | null; name: string; quantity: number; minQuantity: number }[];
-  profit: { revenue: number; cost: number; profit: number };
+  profit: ProfitSummary;
   expenses: number;
   periodLabel: string;
 }
@@ -166,8 +167,9 @@ export function buildReportHtml(data: ReportPdfData): string {
     </div>
 
     <div class="cards">
-      <div class="stat-card revenue"><div class="label">الإيرادات (${esc(periodLabel)})</div><div class="value">${esc(fmtMoney(profit.revenue))}</div></div>
-      <div class="stat-card cost"><div class="label">تكلفة البضاعة</div><div class="value">${esc(fmtMoney(profit.cost))}</div></div>
+      <div class="stat-card revenue"><div class="label">المبيعات (${esc(periodLabel)})</div><div class="value">${esc(fmtMoney(profit.revenue))}</div></div>
+      <div class="stat-card cost"><div class="label">ربح الشنابر${profit.otherProfit !== 0 ? " والإضافات" : ""}</div><div class="value">${esc(fmtMoney(profit.frameProfit + profit.otherProfit))}</div></div>
+      <div class="stat-card cost"><div class="label">ربح العدسات (${esc(profit.lensPercent)}%)</div><div class="value">${esc(fmtMoney(profit.lensProfit))}</div></div>
       <div class="stat-card cost"><div class="label">مصروفات الخزنة</div><div class="value">${esc(fmtMoney(expenses))}</div></div>
       <div class="stat-card profit"><div class="label">صافي الربح</div><div class="value">${esc(fmtMoney(netProfit))}</div></div>
       <div class="stat-card debt"><div class="label">إجمالي المستحق على العملاء</div><div class="value">${esc(fmtMoney(totalDebt))}</div></div>

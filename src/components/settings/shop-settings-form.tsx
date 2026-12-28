@@ -6,10 +6,11 @@ import { useActionForm } from "@/components/ui/use-action-form";
 import { updateShopSettings } from "@/server/settings";
 import type { ShopSettings } from "@prisma/client";
 
-type SerializedShopSettings = Omit<ShopSettings, "examFee" | "discountPercent" | "taxPercent"> & {
+type SerializedShopSettings = Omit<ShopSettings, "examFee" | "discountPercent" | "taxPercent" | "lensProfitPercent"> & {
   examFee: number;
   discountPercent: number;
   taxPercent: number;
+  lensProfitPercent: number;
 };
 
 export function ShopSettingsForm({ settings }: { settings: SerializedShopSettings }) {
@@ -96,6 +97,22 @@ export function ShopSettingsForm({ settings }: { settings: SerializedShopSetting
           defaultValue={settings.taxPercent.toString()}
         />
         <p className="mt-1 text-xs text-muted">تُضاف على مبلغ الفاتورة وتظهر فى الفاتورة المطبوعة - اكتب 0 لإلغاء الضريبة</p>
+      </div>
+      <div>
+        <Label htmlFor="lensProfitPercent">نسبة المحل من العدسات %</Label>
+        <Input
+          id="lensProfitPercent"
+          name="lensProfitPercent"
+          type="number"
+          min={0}
+          max={100}
+          step="0.01"
+          className="w-48"
+          defaultValue={settings.lensProfitPercent.toString()}
+        />
+        <p className="mt-1 text-xs text-muted">
+          لحساب صافي الربح فى التقارير فقط: النسبة دي من سعر العدسات ربح المحل، والباقي لشركة العدسات. لا تظهر فى الفاتورة
+        </p>
       </div>
       <div>
         <Label htmlFor="autoClose">الإقفال التلقائي للخزنة</Label>

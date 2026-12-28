@@ -2,7 +2,9 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { dateRangeFilter } from "@/lib/utils";
 import { getStockValuation } from "@/server/stock-utils";
+import { getShopSettings } from "@/server/settings";
 import { NON_STOCK_CATEGORIES } from "@/lib/labels";
+import { calcProfit, profitOrderSelect, type ProfitOrder } from "@/lib/profit";
 import { addDays, cairoDateStr, cairoDayStart, cairoMonthRange, dbDate } from "@/lib/cairo-time";
 
 export type ReportRange = number | { from: Date; until: Date };
@@ -91,22 +93,19 @@ export async function getLowStockReport() {
   return products.filter((p) => p.quantity <= p.minQuantity);
 }
 
+/** ربح المحل من فواتير مدى معين (قبل مصروفات الخزنة) - تفاصيل الحساب فى calcProfit */
 export async function getProfitSummary(range: ReportRange) {
   const { from, until } = resolveRange(range);
 
-  const items = await prisma.orderItem.findMany({
-    where: { order: { createdAt: { gte: from, lte: until }, status: { not: "CANCELLED" } } },
-    include: { product: true },
-  });
+  const [orders, shop] = await Promise.all([
+    prisma.order.findMany({
+      where: { createdAt: { gte: from, lte: until }, status: { not: "CANCELLED" } },
+      select: profitOrderSelect,
+    }),
+    getShopSettings(),
+  ]);
 
-  let revenue = 0;
-  let cost = 0;
-  for (const it of items) {
-    revenue += Number(it.subtotal);
-    if (it.product) cost += Number(it.product.costPrice) * it.quantity;
-  }
-
-  return { revenue, cost, profit: revenue - cost };
+  return calcProfit(orders, Number(shop.lensProfitPercent));
 }
 
 /** مصروفات الخزنة (مصروفات + سحب/مرتبات) خلال مدى معين - لا تشمل المشتريات أو الإيداع البنكي (ليست "مصروفاً" بل تحويل نقدية) */
@@ -146,7 +145,7 @@ export async function getRangeOutstanding(range: ReportRange) {
   return orders.reduce((s, o) => s + Math.max(0, Number(o.totalAmount) - Number(o.paidAmount)), 0);
 }
 
-/** ملخص مالي كامل لمدى معين: المبيعات (قيمة الفواتير) / المحصّل / المتبقي / تكلفة البضاعة / المصروفات / صافي الربح */
+/** ملخص مالي كامل لمدى معين: المبيعات (قيمة الفواتير) / المحصّل / المتبقي / التكلفة / المصروفات / صافي الربح */
 export async function getFinancialSummary(range: ReportRange) {
   const [profit, expenses, collected, outstanding] = await Promise.all([
     getProfitSummary(range),
@@ -158,7 +157,7 @@ export async function getFinancialSummary(range: ReportRange) {
     revenue: profit.revenue,
     cost: profit.cost,
     expenses,
-    netProfit: profit.revenue - profit.cost - expenses,
+    netProfit: profit.profit - expenses,
     collected,
     outstanding,
   };
@@ -204,9 +203,38 @@ export async function generateAndSaveMonthlyReport(year: number, month: number) 
   });
 }
 
+/**
+ * التقارير الشهرية المحفوظة. المبيعات والتكلفة وصافي الربح تُحسب من الفواتير نفسها بنسبة العدسات الحالية،
+ * فتتصحح الشهور المحفوظة قبل تغيير النسبة أو طريقة الحساب.
+ */
 export async function listMonthlyReports(limit = 12) {
-  return prisma.monthlyReport.findMany({
+  const reports = await prisma.monthlyReport.findMany({
     orderBy: [{ year: "desc" }, { month: "desc" }],
     take: limit,
+  });
+  if (reports.length === 0) return [];
+
+  const newest = reports[0];
+  const oldest = reports[reports.length - 1];
+  const [orders, shop] = await Promise.all([
+    prisma.order.findMany({
+      where: {
+        createdAt: { gte: cairoMonthRange(oldest.year, oldest.month).start, lt: cairoMonthRange(newest.year, newest.month).end },
+        status: { not: "CANCELLED" },
+      },
+      select: profitOrderSelect,
+    }),
+    getShopSettings(),
+  ]);
+
+  const byMonth = new Map<string, ProfitOrder[]>();
+  for (const o of orders) {
+    const key = cairoDateStr(o.createdAt).slice(0, 7);
+    byMonth.set(key, [...(byMonth.get(key) ?? []), o]);
+  }
+
+  return reports.map((r) => {
+    const profit = calcProfit(byMonth.get(`${r.year}-${String(r.month).padStart(2, "0")}`) ?? [], Number(shop.lensProfitPercent));
+    return { ...r, revenue: profit.revenue, cost: profit.cost, netProfit: profit.profit - Number(r.expenses) };
   });
 }

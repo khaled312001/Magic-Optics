@@ -363,6 +363,7 @@ model ShopSettings {
   examFee         Decimal       @default(50) @db.Decimal(10, 2) // سعر كشف نظر العدسات على الفاتورة
   discountPercent Decimal       @default(20) @db.Decimal(5, 2) // نسبة خصم الشنابر (الإطارات) المطبوعة أسفل الفاتورة
   taxPercent      Decimal       @default(14) @db.Decimal(5, 2) // ضريبة القيمة المضافة تُضاف على مبلغ الفاتورة
+  lensProfitPercent Decimal     @default(40) @db.Decimal(5, 2) // نسبة المحل من سعر العدسات (الباقي لشركة العدسات) - لحساب صافي الربح
   autoClose       AutoCloseMode @default(NONE) // الإقفال التلقائي للخزنة
 
   @@map("shop_settings")

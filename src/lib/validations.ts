@@ -234,6 +234,7 @@ export const shopSettingsSchema = z.object({
   examFee: z.coerce.number().min(0).default(0),
   discountPercent: z.coerce.number().min(0).max(100).default(20),
   taxPercent: z.coerce.number().min(0).max(100).default(14),
+  lensProfitPercent: z.coerce.number().min(0).max(100).default(40),
   autoClose: z.enum(["NONE", "DAILY", "MONTHLY"]).default("NONE"),
 });
 export type ShopSettingsInput = z.infer<typeof shopSettingsSchema>;

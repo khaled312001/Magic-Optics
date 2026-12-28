@@ -31,6 +31,7 @@ export async function updateShopSettings(formData: FormData): Promise<ActionResu
         examFee: data.examFee,
         discountPercent: data.discountPercent,
         taxPercent: data.taxPercent,
+        lensProfitPercent: data.lensProfitPercent,
         autoClose: data.autoClose,
       },
       update: {
@@ -43,6 +44,7 @@ export async function updateShopSettings(formData: FormData): Promise<ActionResu
         examFee: data.examFee,
         discountPercent: data.discountPercent,
         taxPercent: data.taxPercent,
+        lensProfitPercent: data.lensProfitPercent,
         autoClose: data.autoClose,
       },
     });
@@ -50,6 +52,7 @@ export async function updateShopSettings(formData: FormData): Promise<ActionResu
     revalidatePath("/settings/shop");
     revalidatePath("/dashboard");
     revalidatePath("/cash-register");
+    revalidatePath("/reports");
     revalidatePath("/");
     return okResult(undefined);
   } catch (err) {

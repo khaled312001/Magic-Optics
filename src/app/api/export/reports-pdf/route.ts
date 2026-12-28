@@ -12,7 +12,7 @@ import {
 import { getShopSettings } from "@/server/settings";
 import { buildReportHtml } from "@/lib/report-pdf-html";
 import { renderHtmlToPdf } from "@/lib/pdf-browser";
-import { formatDateUTC } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const toParam = searchParams.get("to") ?? undefined;
   const range = resolveReportRange(fromParam, toParam, 30);
   const salesRange = resolveReportRange(fromParam, toParam, 14);
-  const periodLabel = typeof range === "number" ? `${range} يوم` : `${formatDateUTC(range.from)} - ${formatDateUTC(range.until)}`;
+  const periodLabel = typeof range === "number" ? `${range} يوم` : `${formatDate(range.from)} - ${formatDate(range.until)}`;
 
   const [sales, topProducts, debtors, lowStock, profit, expenses, shop] = await Promise.all([
     getSalesOverTime(salesRange),

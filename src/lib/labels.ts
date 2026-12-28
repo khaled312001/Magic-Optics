@@ -35,6 +35,9 @@ export const productCategoryShortLabels = {
   ACCESSORY: "إكسسوار",
 } as const;
 
+/** الكلمة اللى يكتبها المدير لتأكيد مسح المبيعات القديمة */
+export const CLEAR_CONFIRM_WORD = "مسح";
+
 export const paymentMethodLabels = {
   CASH: "نقدي",
   INSTAPAY: "إنستاباي",

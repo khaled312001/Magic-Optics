@@ -24,7 +24,7 @@ import {
   resolveReportRange,
 } from "@/server/reports";
 import { getCashDayView } from "@/server/cash-utils";
-import { formatCurrency, formatDateUTC } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import { cairoDateStr } from "@/lib/cairo-time";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +77,7 @@ export default async function ReportsPage({
   const netProfit = profit.profit - expenses;
   const totalOutstanding = debtors.reduce((s, d) => s + d.remaining, 0);
   const periodLabel =
-    typeof range === "number" ? `${range} يوم` : `${formatDateUTC(range.from)} - ${formatDateUTC(range.until)}`;
+    typeof range === "number" ? `${range} يوم` : `${formatDate(range.from)} - ${formatDate(range.until)}`;
 
   const exportParams = new URLSearchParams();
   exportParams.set("from", from);
@@ -127,9 +127,25 @@ export default async function ReportsPage({
                 <span className="font-semibold text-amber-600">{formatCurrency(rangeOutstanding)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted">تكلفة البضاعة المباعة</span>
-                <span className="font-semibold text-red-600">-{formatCurrency(profit.cost)}</span>
+                <span className="text-sm text-muted">ربح الشنابر (بعد الخصم والتكلفة)</span>
+                <span className="font-semibold text-foreground">{formatCurrency(profit.frameProfit)}</span>
               </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted">
+                  ربح العدسات (
+                  <Link href="/settings/shop" className="text-brand-teal-dark underline" title="تعديل النسبة من الإعدادات">
+                    نسبتنا {profit.lensPercent}%
+                  </Link>
+                  )
+                </span>
+                <span className="font-semibold text-foreground">{formatCurrency(profit.lensProfit)}</span>
+              </div>
+              {profit.otherProfit !== 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted">ربح الإكسسوارات والإضافات</span>
+                  <span className="font-semibold text-foreground">{formatCurrency(profit.otherProfit)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted">مصروفات الخزنة</span>
                 <span className="font-semibold text-red-600">-{formatCurrency(expenses)}</span>
@@ -138,6 +154,12 @@ export default async function ReportsPage({
                 <span className="text-sm font-semibold text-emerald-800">صافي الربح</span>
                 <span className="text-lg font-extrabold text-emerald-700">{formatCurrency(netProfit)}</span>
               </div>
+              {profit.uncostedCount > 0 && (
+                <p className="text-xs text-amber-700">
+                  شنابر من غير سعر تكلفة: {profit.uncostedCount} بقيمة {formatCurrency(profit.uncostedAmount)}، واتحسبت كلها ربح. اختار
+                  الشنبر من المخزون وسجّل تكلفته عشان الربح يطلع مظبوط.
+                </p>
+              )}
             </CardContent>
           </Card>
 

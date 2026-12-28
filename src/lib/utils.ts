@@ -59,17 +59,6 @@ export function toNumber(value: number | string | { toString(): string }) {
   return typeof value === "object" ? Number(value.toString()) : Number(value);
 }
 
-/** لتنسيق حدود مدى تاريخ مبنية بتوقيت UTC (مثل dateRangeFilter)، بدون أن ينزلق اليوم بسبب فرق التوقيت المحلي */
-export function formatDateUTC(date: Date | string) {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return new Intl.DateTimeFormat(AR_EG_LATIN, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(d);
-}
-
 /** يبني فلتر تاريخ لـ Prisma (gte/lt) من قيم "YYYY-MM-DD" - حدود الأيام بتوقيت القاهرة */
 export function dateRangeFilter(from?: string, to?: string): { gte?: Date; lt?: Date } | undefined {
   if (!from && !to) return undefined;

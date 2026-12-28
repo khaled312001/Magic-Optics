@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { Users, Store, KeyRound, ChevronLeft, Settings } from "lucide-react";
+import { Users, Store, KeyRound, ChevronLeft, Settings, Trash2 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
@@ -17,6 +17,12 @@ export default async function SettingsPage() {
       ? [
           { href: "/settings/users", label: "المستخدمون", description: "إدارة حسابات الموظفين", icon: Users },
           { href: "/settings/shop", label: "بيانات المحل", description: "الاسم والعنوان وأرقام الهاتف", icon: Store },
+          {
+            href: "/settings/clear-sales",
+            label: "مسح مبيعات الشهور الماضية",
+            description: "بداية جديدة: مسح الفواتير والخزنة القديمة",
+            icon: Trash2,
+          },
         ]
       : []),
   ];
